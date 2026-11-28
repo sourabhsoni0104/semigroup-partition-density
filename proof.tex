@@ -1,0 +1,212 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem*{theorem}{Theorem}
+\newtheorem*{lemma}{Counting lemma}
+\title{Numerical semigroup partitions have density zero}
+\author{Unrefereed proof}
+\date{28 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Constantin, Houston-Edwards and Kaplan asked whether almost every partition,
+ordered by size, fails to correspond to a numerical semigroup.
+We prove their Conjecture~8.1 by counting the partitions whose profile
+contains twice its smallest positive member. The resulting upper bound
+also holds at each individual size. An elementary second argument gives
+a Lean-checked proof of both density limits.
+\end{abstract}
+
+\section{The profile and its smallest positive member}
+Label the boundary steps of a partition from the lower left to the upper
+right, starting at zero, then extend the path horizontally forever.
+The labels of horizontal steps form its numerical set \(T\).
+It contains zero and has finite complement. It is a numerical semigroup
+when it is closed under addition. Write \(p(n)\) for the number of
+partitions of \(n\), \(s(n)\) for the number whose numerical sets are
+semigroups, and
+\[
+ P(N)=\sum_{n=0}^{N}p(n),\qquad S'(N)=\sum_{n=0}^{N}s(n).
+\]
+The empty partition corresponds to the full set of nonnegative integers.
+
+\begin{theorem}[Proved]
+For each \(\varepsilon>0\), as \(n,N\to\infty\),
+\[
+ \frac{s(n)}{p(n)}=O_\varepsilon(n^{-1/2+\varepsilon}),
+ \qquad \frac{S'(N)}{P(N)}=O_\varepsilon(N^{-1/2+\varepsilon}).
+\]
+In particular \(S'(N)/P(N)\to0\), as conjectured in \cite[Conj.~8.1]{chk}.
+\end{theorem}
+
+Let \(b_i\) be the multiplicity of \(i\) in the partition. List the members
+of \(T\) as \(0=t_0<t_1<t_2<\cdots\). The horizontal step at \(t_j\) is
+preceded by \(j\) horizontal steps and by one vertical step for each row
+of width at most \(j\). Consequently
+\[
+ t_j=j+\sum_{i=1}^{j}b_i,\qquad m=t_1=1+b_1 .
+\]
+Additive closure requires \(2m\in T\). For a partition meeting this
+condition there is a unique \(j\ge2\) such that \(t_j=2m\), or equivalently
+\begin{equation}\label{eq:ones}
+ b_1=j-2+\sum_{i=2}^{j} b_i .
+\end{equation}
+Let \(c(n)\) count these partitions. Then \(s(n)\le c(n)\).
+
+\newpage
+\section{A reversible count}
+\begin{lemma}[Proved and checked in Lean]
+Let \(h(s)\) count partitions of \(s\) into parts at least three, including
+the empty partition. Let \(\tau_{\ge3}(k)\) count divisors of \(k\) at least
+three. Then
+\begin{equation}\label{eq:count}
+ c(n)=\sum_{s=0}^{n}h(s)\,\tau_{\ge3}(n+3-s).
+\end{equation}
+\end{lemma}
+\begin{proof}
+For a partition satisfying \eqref{eq:ones}, put \(d=j+1\) and
+\(u=b_j+1\). Form \(\mu\) by increasing each part of sizes \(2,\ldots,j-1\)
+by one, keeping parts of size at least \(j+1\), and dropping the ones
+and the parts of size \(j\). Substituting \eqref{eq:ones} into the size gives
+\[
+ n=j-2+\sum_{i=2}^{j}(i+1)b_i+\sum_{i\ge j+1}i b_i,
+ \qquad n+3=|\mu|+du .
+\]
+Thus \(\mu\) has all parts at least three and \(d\mid n+3-|\mu|\).
+Conversely, given such a partition \(\mu\) with \(|\mu|\le n\) and such
+a divisor \(d\ge3\), take \(j=d-1\) and \(u=(n+3-|\mu|)/d\).
+Decrease the parts of \(\mu\) smaller than \(d\) by one, keep those of size
+at least \(d\), and insert \(u-1\) parts of size \(j\). This recovers every
+multiplicity from size two upwards. Equation~\eqref{eq:ones} recovers the
+ones, and the size equation gives \(n\). The recovered partition has
+\(t_j=2m\), so the constructions are inverse.
+\end{proof}
+
+For example \((3,2,1,1,1)\) has \(t_1=4,t_2=6,t_3=8\). Its encoding is
+\(\mu=(3),d=4,u=2\), giving \(8+3=3+4\cdot2\).
+
+\section{The density estimate}
+Write \(D(x)=\max_{1\le k\le x}\tau(k)\), where \(\tau\) counts all
+positive divisors. Padding \(\mu\) with \(n-|\mu|\) ones gives exactly
+the partitions of \(n\) with no two. Their number is
+\(b(n)=p(n)-p(n-2)\), since deleting a two is a bijection from the
+complementary class to partitions of \(n-2\). Put \(p(k)=0\) for \(k<0\).
+Bounding the divisors in \eqref{eq:count} and then summing gives
+\begin{equation}\label{eq:bounds}
+ s(n)\le D(n+3)b(n),\qquad S'(N)\le D(N+3)\bigl(p(N)+p(N-1)\bigr).
+\end{equation}
+The second bound uses the telescoping sum of \(p(n)-p(n-2)\).
+
+For every \(\varepsilon>0\), one has \(D(x)=O_\varepsilon(x^\varepsilon)\).
+Indeed, for primes \(\ell\) with \(\ell^\varepsilon\ge2\), the factor
+\(a+1\) in \(\tau(\ell^a)\) is at most \(2^a\le\ell^{\varepsilon a}\).
+For each of the finitely many remaining primes,
+\(\sup_{a\ge0}(a+1)\ell^{-\varepsilon a}<\infty\). Multiplying these
+bounds over the prime factorization proves the assertion.
+
+\newpage
+The Hardy--Ramanujan formula \cite{hr} gives
+\[
+ p(n)\sim\frac{\exp(\pi\sqrt{2n/3})}{4\sqrt{3}\,n}.
+\]
+For integer \(v=n+O(\sqrt n)\), the difference
+\(\sqrt v-\sqrt n=(v-n)/(\sqrt v+\sqrt n)\) stays bounded and
+\(v/n\to1\). Thus \(p(v)/p(n)\) stays bounded above and away from zero.
+
+Take \(r=\lfloor\sqrt N\rfloor\). Adding a one injects the partitions
+of each size into the next size, so \(P(N)\ge(r+1)p(N-r)\).
+The preceding estimate yields \(p(N)/P(N)=O(N^{-1/2})\).
+The second bound in \eqref{eq:bounds} proves the claimed cumulative
+estimate and gives the conjecture on taking \(\varepsilon=1/4\).
+
+For individual sizes, \(b(n)\) is also nondecreasing by addition of a one.
+With \(r=\lfloor\sqrt n\rfloor\), sorting partitions of \(n+2r\) by the
+number \(a\) of twos gives
+\[
+ p(n+2r)=\sum_{a=0}^{\lfloor(n+2r)/2\rfloor} b(n+2r-2a)
+        \ge (r+1)b(n).
+\]
+Each term indexed by \(0\le a\le r\) is at least \(b(n)\).
+Since \(p(n+2r)=O(p(n))\), the first bound in \eqref{eq:bounds} proves
+the individual-size estimate. \hfill\(\square\)
+
+\paragraph{Computer-checked evidence.}
+Enumeration through size 44 gives 451,501 partitions, 219,365 passing
+the doubling test and 51,861 corresponding to semigroups. The count
+in \eqref{eq:count} agrees at every size in this range. The inverse
+recovers the input in all 219,365 doubling cases. The cumulative
+fraction \(51{,}861/451{,}501\) reproduces the rounded value in
+\cite[Remark~6.8]{rr}.
+
+\begin{thebibliography}{9}
+\bibitem{chk} H. Constantin, B. Houston-Edwards and N. Kaplan,
+\emph{Numerical sets, core partitions, and integer points in polytopes},
+Springer Proc. Math. Stat. \textbf{220} (2017), 99--127.
+\href{https://arxiv.org/pdf/1509.06077v1#page=22}{arXiv:1509.06077v1},
+Conjecture 8.1.
+\bibitem{hr} G. H. Hardy and S. Ramanujan,
+\emph{Asymptotic formul\ae\ in combinatory analysis},
+Proc. London Math. Soc. (2) \textbf{17} (1918), 75--115.
+\href{https://doi.org/10.1112/plms/s2-17.1.75}{doi:10.1112/plms/s2-17.1.75}.
+\bibitem{rr} R. Raja and Z. Rashid,
+\emph{Creation sequences for numerical semigroups and exact counts of
+semigroup partitions}, \href{https://arxiv.org/abs/2611.20832v1}{arXiv:2611.20832v1}
+(2026), Theorem 6.7 and Remark 6.8.
+\end{thebibliography}
+
+\newpage
+\appendix
+\section{An elementary proof of the two limits}
+\label{sec:lean}
+\paragraph{Proved and checked in Lean.}
+Fix a positive integer \(K\). We show that \(K s(n)\le4p(n)\) for all
+sufficiently large \(n\). Each semigroup partition has a unique code
+\((\mu,d,u)\) from Section~2, where \(|\mu|+du=n+3\).
+Attach an integer \(i\) with \(0\le i<K\). We encode the pair by one
+of four tags and a partition of \(n\). Put
+\[
+ C=4K+4,\qquad H=2(KC^2+K)+4,\qquad T=H^3+C^2+1.
+\]
+Assume \(n\ge T\). Both constructions below retain a multiset \(R\) of
+parts at least three, add \(t\) twos and fill to size \(n\) with ones.
+The output determines \(R\) and \(t\) by deleting the ones and twos
+and counting the twos, respectively.
+
+\paragraph{One factor is at least \(C\).}
+Order the factors as \((x,y)=(d,u)\) if \(u\ge C\), and as \((u,d)\)
+otherwise. Use two tags to record this order. Set \(R=\mu\) and
+\(t=i+Kx\). There is room for the twos because \(x\ge1\), \(y\ge4K+4\)
+and
+\[
+ 2(i+Kx)+3\le 2K+2Kx+1\le(4K+4)x\le xy .
+\]
+Division of \(t\) by \(K\) recovers quotient \(x\) and remainder \(i\).
+Then \(y=(n+3-|R|)/x\).
+
+\paragraph{Both factors are below \(C\).}
+Now \(|\mu|>H^3\). Either some part \(e\ge H\) occurs, or some part
+\(e\) occurs at least \(H\) times. Otherwise there are at most \(H\)
+distinct sizes, each with at most \(H\) copies of weight at most \(H\).
+Remove one copy in the first case and \(H\) equal copies in the second.
+For a deterministic choice, take the first applicable case and the
+least qualifying size there. Use the two remaining tags to record the
+number \(k\in\{1,H\}\) of copies removed. The remaining multiset \(R\)
+has weight \(|\mu|-ke\), with \(ke\ge H\). Set
+\[
+ x=u+Cd<C^2,\qquad t=i+Kx .
+\]
+Since \(2t+3\le H\le ke\), there is room for the twos. Division of
+\(t\) by \(K\) recovers \(x,i\), and division of \(x\) by \(C\)
+recovers \(d,u\). Finally \(e=(n+3-du-|R|)/k\) restores the deleted
+copies. Thus in both cases the output recovers every input.
+
+\paragraph{Passage to the limit.}
+The injection gives \(s(n)/p(n)\le4/K\) for \(n\ge T\).
+Summing above \(T\) gives \(K S'(N)\le K S'(T)+4P(N)\) for \(N\ge T\).
+Every size has a partition, so \(P(N)\ge N+1\). Once \(N\ge K S'(T)\)
+the cumulative ratio is at most \(5/K\). Taking arbitrarily large
+\(K\) proves both limits.\nobreak\hfill\(\square\)
+
+\end{document}
