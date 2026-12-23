@@ -63,7 +63,7 @@ partitions missing the part two already have density $O(n^{-1/2})$.
 Run the following from the repository root with standard-library Python.
 
 ~~~sh
-python3 results/semigroup-partition-density/verify.py
+python3 verify.py
 ~~~
 
 **COMPUTER-CHECKED.** The verifier enumerated all 451,501 partitions of
@@ -86,7 +86,7 @@ mathlib revision. To build from a clean checkout and replay the compiled
 module in Lean’s kernel, run the following from the repository root.
 
 ~~~sh
-cd results/semigroup-partition-density/formal
+cd formal
 lake exe cache get
 lake build
 lake env leanchecker --verbose SemigroupDensity
@@ -105,5 +105,5 @@ listed the zero limit as open on November 16, 2026. The November 28 search
 found no earlier resolution in the sources checked. The search covered the
 original version history, forward citations, public proof repositories,
 OEIS, Erdős Problems and Formal Conjectures. Global priority is unverified.
-[Raja and Rashid, §11(3)](https://arxiv.org/html/2611.20832v1#S11) ·
-[Dated search record](../../targets/semigroup-partition-density.md)
+[Raja and Rashid, §11(3)](https://arxiv.org/html/2611.20832v1#S11)
+The dated search record is kept in private working notes.
